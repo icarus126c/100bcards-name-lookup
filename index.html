@@ -10,11 +10,15 @@ input{width:100%;margin:.3rem 0 .75rem;background:white}button{background:white;
 button.primary{background:#215d42;color:white}button:disabled{opacity:.55}.actions{display:flex;flex-wrap:wrap;gap:.45rem}
 article{background:white;border:1px solid #c8d1c7;border-radius:8px;margin:.65rem 0;padding:.85rem 1rem}
 article p{margin:.25rem 0 .6rem;color:#425b4e}#reverseInfo{min-height:1.6em}
+article .actions{margin-top:.1rem}input.share-code{margin:.45rem 0 0;font:600 14px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.note{color:#516863;font-size:14px;margin:.35rem 0 0}
 </style>
 <main><h1>1000亿分之一 · 姓名反查</h1>
 <form id="search"><label for="query">角色原名或编号</label>
 <input id="query" type="search" placeholder="例如：朱宏宇" maxlength="80" autocomplete="off">
 <div class="actions"><button type="submit" class="primary" id="reverseFind">查原名和近似名</button>
 <button type="button" id="directName">直接推算一张</button><button type="button" id="stopDirect" hidden>暂停推算</button></div></form>
-<p id="reverseInfo" role="status"></p><section id="results" aria-label="角色列表"></section></main>
+<p id="reverseInfo" role="status"></p>
+<p class="note">结果里的「生成分享码」会算出一串 5 组代码，朋友在游戏首页的「礼物」里粘贴即可领取这个角色。</p>
+<section id="results" aria-label="角色列表"></section></main>
 <script src="cards-data.js"></script><script src="ui.js"></script><script src="lookup.js"></script></html>

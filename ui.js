@@ -22,12 +22,23 @@ function paintRows(){
     const row=document.createElement('article'),title=document.createElement('strong');
     title.textContent=item.title;row.append(title);
     const detail=document.createElement('p');detail.textContent=item.desc;row.append(detail);
-    const key=item.id+':'+(item.age??Math.min(360,item.max)),button=document.createElement('button');
-    button.textContent='复制卡号';button.onclick=async()=>{
-      try{await navigator.clipboard.writeText(key);button.textContent='已复制 '+key;}
-      catch{const field=document.createElement('input');field.value=key;field.readOnly=true;field.setAttribute('aria-label','卡号');button.replaceWith(field);field.focus();field.select();}
+    const age=item.age??Math.min(360,item.max),key=item.id+':'+age,actions=document.createElement('div');
+    actions.className='actions';
+    const copy=document.createElement('button');copy.textContent='复制卡号';copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(key);copy.textContent='已复制 '+key;}
+      catch{const field=document.createElement('input');field.value=key;field.readOnly=true;field.setAttribute('aria-label','卡号');copy.replaceWith(field);field.focus();field.select();}
     };
-    row.append(button);list.append(row);
+    // The game seals a shared card from its id and age alone, so the share code
+    // can be produced here without owning the card or opening the game.
+    const share=document.createElement('button');share.textContent='生成分享码';share.onclick=async()=>{
+      const code=giftSeal.encode(Number(item.id),age,0);
+      let field=row.querySelector('.share-code');
+      if(!field){field=document.createElement('input');field.className='share-code';field.readOnly=true;field.setAttribute('aria-label','分享码');row.append(field);}
+      field.value=code;
+      try{await navigator.clipboard.writeText(code);share.textContent='已复制分享码';}
+      catch{share.textContent='请手动复制';field.focus();field.select();}
+    };
+    actions.append(copy,share);row.append(actions);list.append(row);
   }
 }
 $('search').onsubmit=e=>{e.preventDefault();startReverse();};
