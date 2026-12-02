@@ -7,14 +7,19 @@ let rules,items=[],selected=null;
 
 function lookupNumber(input){
   items=[];
-  const match=/^(\d+)(?::(\d+))?$/.exec(input),id=Number(match?.[1]);
+  const match=/^(\d+)(?:\s*:\s*(\d+))?$/.exec(input),id=Number(match?.[1]);
+  let message='请输入有效编号，或使用「编号:月龄」格式。';
   if(Number.isSafeInteger(id)&&id>=1&&id<=BIRTH_PERIODS.at(-1).last&&!excludedReverseIds.has(id)){
     rules??=prepareMatchRules();
     const p=rules.overview(id),age=match[2]===undefined?p.age:Number(match[2]);
-    if(Number.isInteger(age)&&age>=0&&age<=p.max)items.push({id,title:p.name,max:p.max,age,desc:p.role+' · '+ageText(age)+' · '+id+':'+age});
+    if(Number.isSafeInteger(age)&&age>=0&&age<=p.max){
+      const desc=[age===p.age?p.role:'',ageText(age),id+':'+age].filter(Boolean).join(' · ');
+      items.push({id,title:p.name,max:p.max,age,desc});
+      message=match[2]===undefined?'已按角色编号找到，显示代表月龄。':'已找到这个月龄的卡。';
+    }else message='该角色的月龄范围为 0 至 '+p.max+' 个月。';
   }
   paintRows();
-  $('reverseInfo').textContent=items.length?'找到对应角色。':'请输入有效的角色编号或卡号。';
+  $('reverseInfo').textContent=message;
 }
 function paintRows(){
   const list=$('results');list.replaceChildren();

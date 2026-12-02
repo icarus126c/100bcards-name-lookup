@@ -25,8 +25,8 @@ function resetReverse(){
   directPlan=null;$('directName').disabled=false;$('directName').textContent='直接推算一张';$('stopDirect').hidden=true;
 }
 function queueReverse(){
-  const q=$('query').value.trim();
-  if(q.length>=2 && !/^\d/.test(q))reverseTimer=setTimeout(startReverse,450);
+  const q=$('query').value.normalize('NFKC').trim();
+  if(q.length>=2 || /^\d/.test(q))reverseTimer=setTimeout(startReverse,350);
 }
 function makeReadings(){
   if(readings)return;
@@ -173,8 +173,9 @@ async function reverseSearch(input,generation){
 
 }
 function startReverse(){
-  resetReverse();const q=$('query').value.trim();if(!normalize(q))return;
+  resetReverse();const q=$('query').value.normalize('NFKC').trim();if(!q)return;
   if(/^\d/.test(q)){lookupNumber(q);return;}
+  if(!normalize(q))return;
   const generation=reverseGeneration;
   $('reverseInfo').textContent=' 正在检索原名和卡号…';
   reverseSearch(q,generation).catch(e=>{if(generation===reverseGeneration)$('reverseInfo').textContent=' 查找失败：'+e.message;});
@@ -229,10 +230,10 @@ function pauseDirect(){
   $('reverseInfo').textContent='已核对 '+directPlan.checked.toLocaleString()+' 个编号，暂未命中。继续将从当前位置查起。';
 }
 async function startDirect(){
-  const q=normalize($('query').value);if(!q)return;
+  const input=$('query').value.normalize('NFKC').trim(),q=normalize(input);if(!q)return;
   const previous=directPlan;
   resetReverse();
-  if(/^\d/.test(q)){lookupNumber(q);return;}
+  if(/^\d/.test(input)){lookupNumber(input);return;}
   const generation=reverseGeneration;
   $('directName').disabled=true;
   try{
